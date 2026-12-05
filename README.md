@@ -8,7 +8,11 @@ Uma oficina privada para transformar uma ideia solta em um manuscrito. A interfa
 4. Leia e aprove o rascunho. Só então o capítulo e suas mudanças entram na memória.
 5. Importe capítulos teus se quiser misturar escrita própria e IA. Exporte os aprovados em Markdown.
 
-## Rodar localmente
+## Piloto no Android
+
+O APK de teste roda sem hospedar a API, com biblioteca local e um exemplo offline. Veja [instalação, teste e compilação no Android](android/README.md).
+
+## Rodar o estúdio web localmente
 
 Requer Python 3.11+. Não precisa de banco externo nem de frontend separado.
 

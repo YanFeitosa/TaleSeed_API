@@ -1,0 +1,14 @@
+    <details class="card access" id="mobile-settings"><summary>Configuração da IA</summary>
+      <p>O app guarda os projetos neste celular. Pra gerar, envia o contexto da história e tua chave diretamente ao Gemini. Use material fictício no plano gratuito.</p>
+      <form id="mobile-key-form">
+        <label>Chave Gemini <input id="mobile-key" type="password" autocomplete="off" spellcheck="false"></label>
+        <label>Modelo Gemini <input id="mobile-model" autocomplete="off" spellcheck="false" required></label>
+        <div class="actions"><button type="submit">Salvar configuração</button><button type="button" class="subtle" id="mobile-forget">Remover chave</button></div>
+        <small id="mobile-key-status"></small>
+      </form>
+    </details>
+    <section class="card"><p class="eyebrow">TEUS PROJETOS</p><h2>Biblioteca</h2>
+      <div class="actions"><button type="button" id="mobile-sample">Abrir exemplo offline</button>
+        <button type="button" class="subtle" id="mobile-new">Nova história</button></div>
+      <div id="mobile-library" class="actions"></div>
+    </section>

@@ -56,6 +56,21 @@ Inclua um resumo concreto e um estado final que permita continuar.
 """
 
 
+IDEA_SYSTEM = SYSTEM + """
+Converse em português brasileiro por padrão, seguindo o idioma solicitado.
+Ajude o autor a partir de uma ideia incompleta. Proponha caminhos concretos,
+incluindo um custo para as escolhas e uma tensão central. Não substitua a voz
+do autor nem transforme tudo em perguntas: pergunte no máximo duas coisas
+que realmente mudem a história. Diferencie decisões do autor de sugestões suas.
+Cada resposta deve desenvolver o que já foi discutido; não repita o histórico.
+Se makeOutline for falso, setup deve ser null. Se for verdadeiro, proponha
+uma bíblia inicial revisável e um sumário com exatamente chapters capítulos.
+Preveja viradas intermediárias, consequências, preparação e desfecho dos ganchos.
+Registre no cânone apenas elementos do mundo aprovados ou apresentados
+explicitamente como propostas da bíblia. Não escreva nenhum capítulo agora.
+"""
+
+
 class ContinuityError(Exception):
     def __init__(self, message: str, feedback: list[str] | None = None):
         super().__init__(message)
@@ -149,20 +164,7 @@ class StoryEngine:
         raise ProviderError("O modelo não devolveu uma resposta editorial no formato esperado.")
 
     async def discuss(self, request: IdeaRequest) -> IdeaReply:
-        prompt = SYSTEM + """
-Converse em português brasileiro por padrão, seguindo o idioma solicitado.
-Ajude o autor a partir de uma ideia incompleta. Proponha caminhos concretos,
-incluindo um custo para as escolhas e uma tensão central. Não substitua a voz
-do autor nem transforme tudo em perguntas: pergunte no máximo duas coisas
-que realmente mudem a história. Diferencie decisões do autor de sugestões suas.
-Cada resposta deve desenvolver o que já foi discutido; não repita o histórico.
-Se makeOutline for falso, setup deve ser null. Se for verdadeiro, proponha
-uma bíblia inicial revisável e um sumário com exatamente chapters capítulos.
-Preveja viradas intermediárias, consequências, preparação e desfecho dos ganchos.
-Registre no cânone apenas elementos do mundo aprovados ou apresentados
-explicitamente como propostas da bíblia. Não escreva nenhum capítulo agora.
-"""
-        reply, _ = await self._structured("idea", prompt, request.model_dump(), IdeaReply, 8500)
+        reply, _ = await self._structured("idea", IDEA_SYSTEM, request.model_dump(), IdeaReply, 8500)
         if request.makeOutline and (reply.setup is None or len(reply.setup.outline) != request.chapters):
             raise ProviderError("O esboço voltou incompleto. Nenhum projeto foi criado.")
         if not request.makeOutline:

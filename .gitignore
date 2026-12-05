@@ -56,3 +56,8 @@ config/plan.json
 .data/
 .pytest_cache/
 avaliacao-local.json
+
+/android/build/
+*.apk
+*.keystore
+*.jks

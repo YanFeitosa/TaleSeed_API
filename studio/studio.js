@@ -1,14 +1,18 @@
 const el = id => document.getElementById(id);
 const root = "/v2";
+const bridge = globalThis.TaleSeedAndroid || null;
+const storage = bridge ? localStorage : sessionStorage;
+const mobileProvider = bridge && TaleSeedEngine.provider(bridge, () => local("ts-model", TaleContract.model));
+const mobile = bridge && TaleSeedEngine.createEngine(storage, mobileProvider, TaleContract);
 const local = (key, fallback) => {
-  try { return JSON.parse(sessionStorage.getItem(key) || "null") ?? fallback; }
+  try { return JSON.parse(storage.getItem(key) || "null") ?? fallback; }
   catch { return fallback; }
 };
-const save = (key, data) => { try { sessionStorage.setItem(key, JSON.stringify(data)); } catch { /* offline */ } };
+const save = (key, data) => { try { storage.setItem(key, JSON.stringify(data)); } catch { /* offline */ } };
 let entries = local("ts-ideas", []);
 let access = local("ts-project", null);
 let story = null;
-let proposed = null;
+let proposed = bridge ? local("ts-setup",null) : null;
 let busy = false;
 el("editor-key").value = local("ts-editor", "");
 el("editor-key").addEventListener("change", () => save("ts-editor", el("editor-key").value));
@@ -27,6 +31,7 @@ function showChat() {
     element("div", (x.role === "user" ? "Tu\n" : "TaleSeed\n") + x.text, "bubble " + x.role)));
 }
 async function api(path, {body, auth=false, raw=false}={}) {
+  if (mobile) return mobile.api(path, {body,access:auth?access:null});
   const headers = {};
   if (auth && access) headers.Authorization = "Bearer " + access.accessToken;
   if (el("editor-key").value) headers["X-TaleSeed-Editor-Key"] = el("editor-key").value;
@@ -53,6 +58,7 @@ async function run(title, cb, action) {
 }
 function prefill(setup) {
   proposed = setup;
+  if (mobile) save("ts-setup",setup);
   for (const k of ["title", "premise", "language", "tone", "voice"]) el(k).value = setup[k];
   el("canon").value = setup.canon.map(x => x.key + " = " + x.value).join("\n");
   el("outline").value = setup.outline.map(x => x.title + " | " + x.intent.replace(/\s+/g," ")).join("\n");
@@ -103,7 +109,8 @@ el("create-story").addEventListener("submit", ev => {
     save("ts-project", access);
     await refresh(true);
     el("workshop").scrollIntoView({block:"start"});
-    notice("Projeto criado. Guarda a chave de recuperação antes de fechar a aba.");
+    if (mobile) refreshLibrary();
+    notice(mobile ? "História salva neste celular." : "Projeto criado. Guarda a chave de recuperação antes de fechar a aba.");
   },ev.submitter);
 });
 el("resume").addEventListener("submit", ev => {
@@ -193,6 +200,11 @@ el("import").addEventListener("submit",ev => {
 el("refresh").addEventListener("click",ev => run("Atualizando…",async () => {await refresh(false);notice("Atualizado.");}, ev.currentTarget));
 el("export").addEventListener("click",ev => run("Preparando manuscrito…",async () => {
   const blob = await api(storyPath()+"/manuscript",{auth:true,raw:true});
+  if (mobile) {
+    if (!bridge.export(blob)) throw new Error("Não consegui iniciar a exportação.");
+    notice("Escolhe onde salvar o manuscrito.");
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const link = element("a");
   link.href = url; link.download = "taleseed-manuscrito.md"; link.click();
@@ -203,5 +215,60 @@ el("show-key").addEventListener("click",() => {
   const key = el("recover-key");
   key.type = key.type === "password" ? "text" : "password";
 });
+async function openMobileProject(value) {
+  access=value;
+  await refresh(true);
+  save("ts-project",access);
+  el("workshop").scrollIntoView({block:"start"});
+}
+function refreshLibrary() {
+  el("mobile-library").replaceChildren(...mobile.stories().map(s=>{
+    const button=element("button",s.title+" · "+s.revision+" cap.","subtle");
+    button.type="button";
+    button.addEventListener("click",()=>run("Abrindo a história…",async()=>{
+      await openMobileProject(mobile.open(s.id)); notice("História aberta.");
+    },button));
+    return button;
+  }));
+}
+if (mobile) {
+  const model=el("mobile-model");
+  model.value=local("ts-model",TaleContract.model);
+  const showKeyStatus=()=>el("mobile-key-status").textContent=bridge.hasKey() ?
+    "Chave salva com proteção do Android." : "Nenhuma chave configurada. O exemplo offline funciona sem chave.";
+  showKeyStatus();
+  el("mobile-key-form").addEventListener("submit",ev=>{
+    ev.preventDefault();
+    if (busy) return;
+    if (!/^gemini-[A-Za-z0-9.-]{1,80}$/.test(model.value.trim())) return notice("Confere o identificador do modelo.",true);
+    const key=el("mobile-key");
+    if (key.value.trim() && !bridge.setKey(key.value.trim())) return notice("Não consegui salvar a chave. Confere o formato.",true);
+    key.value="";
+    save("ts-model",model.value.trim());
+    showKeyStatus();
+    notice("Configuração salva.");
+  });
+  el("mobile-forget").addEventListener("click",()=>{
+    if (busy) return;
+    if (!bridge.setKey("")) return notice("Não consegui remover a chave.",true);
+    el("mobile-key").value="";
+    showKeyStatus();
+    notice("Chave removida.");
+  });
+  el("mobile-sample").addEventListener("click",ev=>run("Abrindo exemplo…",async()=>{
+    await openMobileProject(mobile.sample()); refreshLibrary();
+    notice("Exemplo offline, escrito para demonstração. Podes aprovar o rascunho e exportar.");
+  },ev.currentTarget));
+  el("mobile-new").addEventListener("click",()=>{
+    if (busy) return;
+    if ((entries.length||el("title").value||el("idea-input").value) && !confirm("Limpar a conversa e a bíblia em edição? Os projetos salvos ficam na biblioteca.")) return;
+    entries=[]; proposed=null; save("ts-ideas",[]);save("ts-setup",null);showChat();
+    el("create-story").reset();el("idea-input").value="";
+    el("ideas").scrollIntoView({block:"start"});
+    notice("Nova história. Teus projetos anteriores continuam na biblioteca.");
+  });
+  if (proposed) prefill(proposed);
+  refreshLibrary();
+}
 showChat();
 if (access) run("Reabrindo tua história…",async () => { await refresh(true); notice("Projeto reaberto."); });
