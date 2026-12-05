@@ -51,3 +51,8 @@ config/plan.json
 
 # Biblioteca de documentos gerados (opcional)
 # library/
+
+.venv/
+.data/
+.pytest_cache/
+avaliacao-local.json

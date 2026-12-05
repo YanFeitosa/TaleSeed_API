@@ -1,1 +1,1 @@
-"""Serviços da aplicação."""
+"""External provider adapters for TaleSeed."""

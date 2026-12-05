@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>TaleSeed · Estúdio de histórias</title>
+  <link rel="stylesheet" href="/assets/studio/studio.css">
+  <script type="module" src="/assets/studio/studio.js"></script>
+</head>
+<body>
+  <header class="shell masthead"><strong>TaleSeed<span>.</span></strong><span class="badge">Estúdio privado</span></header>
+  <main class="shell">
+    <section class="intro"><p class="eyebrow">DA IDEIA AO MANUSCRITO</p>
+      <h1>Um lugar pra tua história crescer.</h1>
+      <p>Converse sobre uma ideia, ajuste o plano e escreva um capítulo de cada vez. Só o que tu aprovar vira parte da história.</p>
+    </section>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <details class="card access"><summary>Acesso e retomada do projeto</summary>
+      <label>Código do estúdio, se configurado <input id="editor-key" type="password" autocomplete="off"></label>
+      <form id="resume">
+        <label>ID do projeto <input id="story-id" autocomplete="off"></label>
+        <label>Chave privada do projeto <input id="story-key" type="password" autocomplete="off"></label>
+        <button type="submit">Reabrir projeto</button>
+      </form>
+    </details>
+    <section id="ideas" class="card">
+      <p class="eyebrow">01 / CONVERSA</p><h2>Comece com o que tiver</h2>
+      <div id="messages" class="messages" aria-label="Conversa de ideias"></div>
+      <form id="idea-form">
+        <label for="idea-input">Tua ideia ou próxima decisão</label>
+        <textarea id="idea-input" maxlength="3500" rows="3" required placeholder="Uma arquivista descobre que o mapa da cidade muda toda noite…"></textarea>
+        <div class="actions"><button type="submit">Conversar sobre a ideia</button>
+          <label>Capítulos <input type="number" value="8" min="2" max="24" id="outline-size"></label>
+          <button id="make-outline" type="button" class="subtle">Propor sumário</button>
+        </div>
+      </form>
+    </section>
+    <section class="card" id="blueprint">
+      <p class="eyebrow">02 / BÍBLIA E SUMÁRIO</p><h2>Decida o que vira projeto</h2>
+      <p>Tu pode usar a proposta da conversa ou escrever a tua própria. Tudo abaixo é editável antes de criar.</p>
+      <form id="create-story">
+        <label>Título <input id="title" maxlength="140" required></label>
+        <label>Premissa <textarea id="premise" maxlength="3500" required rows="3"></textarea></label>
+        <div class="grid">
+          <label>Tom <input id="tone" maxlength="140" value="Literário" required></label>
+          <label>Idioma <input id="language" maxlength="140" value="pt-BR" required></label>
+        </div>
+        <label>Voz, ponto de vista e estilo <textarea id="voice" maxlength="420" required>Terceira pessoa limitada; prosa clara e imagens concretas.</textarea></label>
+        <label>Fatos e personagens fixos <span class="hint">Um por linha: chave = valor.</span>
+          <textarea id="canon" rows="4" placeholder="nome da protagonista = Helena Vale"></textarea></label>
+        <label>Sumário <span class="hint">Um capítulo por linha: título | intenção. Opcional.</span>
+          <textarea id="outline" rows="6" placeholder="O mapa impossível | Helena encontra o primeiro mapa que muda sozinho"></textarea></label>
+        <button type="submit">Criar projeto privado</button>
+      </form>
+    </section>
+    <section class="card" id="workshop" hidden>
+      <p class="eyebrow">03 / OFICINA</p><h2 id="story-title"></h2>
+      <div class="actions"><button id="export" class="subtle" type="button">Baixar manuscrito</button>
+        <button id="refresh" class="subtle" type="button">Atualizar</button>
+      </div>
+      <details><summary>Sumário e cânone</summary><div id="story-outline"></div><ul id="story-canon"></ul></details>
+      <details><summary>Chave de recuperação privada</summary>
+        <p>Guarde o ID e a chave fora deste site. Qualquer pessoa com a chave pode abrir este projeto. Não compartilhe.</p>
+        <label>ID <input id="recover-id" readonly></label>
+        <label>Chave <input id="recover-key" readonly type="password"></label>
+        <button id="show-key" type="button" class="subtle">Mostrar ou ocultar chave</button>
+      </details>
+      <form id="write">
+        <label>Título do próximo capítulo <input id="chapter-title" maxlength="140" required></label>
+        <label>O que deve acontecer <textarea id="intent" maxlength="3500" rows="4" required></textarea></label>
+        <div class="grid">
+          <label>Palavras-alvo <input id="words" type="number" min="150" max="2800" value="900" required></label>
+          <label>Transição <select id="transition"><option value="organic">Orgânica</option>
+            <option value="direct">Continuação imediata</option><option value="scene_break">Mudança de cena</option>
+          </select></label>
+        </div>
+        <button type="submit">Gerar rascunho e revisar</button>
+      </form>
+      <details id="import-box"><summary>Importar um capítulo teu</summary>
+        <form id="import">
+          <label>Título <input id="import-title" maxlength="140" required></label>
+          <label>Texto original <textarea id="import-prose" rows="7" minlength="100" maxlength="40000" required></textarea></label>
+          <button type="submit">Revisar manuscrito sem reescrever</button>
+        </form>
+      </details>
+      <div id="drafts"></div>
+      <h3>Capítulos aprovados</h3><div id="accepted"></div>
+    </section>
+  </main>
+</body>
+</html>
